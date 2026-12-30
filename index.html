@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Checklist SBAR — Passagem de Plantão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fc;
+      --surface: #ffffff;
+      --surface-alt: #eef2fa;
+      --ink: #050a30;
+      --ink-strong: #000000;
+      --ink-muted: #2c3556;
+      --accent: #f7d101;
+      --accent-hover: #e5c100;
+      --border: #cfd7ea;
+      --border-strong: #050a30;
+      --shadow: 0 6px 20px rgba(5, 10, 48, 0.08);
+      --radius: 12px;
+      --success: #0d6e3f;
+      --success-bg: #e6f5ed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Open Sans", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      background-color: var(--ink);
+      color: #ffffff;
+      border-bottom: 6px solid var(--accent);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-badge {
+      background-color: var(--accent);
+      color: var(--ink-strong);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: #dce2f5;
+      margin-top: 0.15rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: "Open Sans", Arial, sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 0.58rem 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--ink-strong);
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary {
+      background-color: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      background-color: #10195a;
+    }
+
+    .btn-outline-light {
+      background-color: transparent;
+      color: #ffffff;
+      border-color: #8c98bd;
+    }
+
+    .btn-outline-light:hover {
+      border-color: var(--accent);
+      background-color: rgba(247, 209, 1, 0.14);
+    }
+
+    .btn-outline {
+      background-color: var(--surface);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--surface-alt);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2.5rem;
+    }
+
+    /* Privacy Notice */
+    .notice-bar {
+      background-color: var(--surface);
+      border: 2px solid var(--ink);
+      border-left: 8px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .notice-pill {
+      background-color: var(--accent);
+      color: var(--ink-strong);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .notice-text {
+      font-size: 0.9rem;
+      color: var(--ink-strong);
+      flex: 1;
+      min-width: 240px;
+    }
+
+    /* Layout Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.9fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.2rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 2px solid var(--surface-alt);
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .sbar-letter {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background-color: var(--accent);
+      color: var(--ink-strong);
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .status-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-alt);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .status-tag.done {
+      background-color: var(--accent);
+      border-color: var(--ink);
+      color: var(--ink-strong);
+    }
+
+    /* Form Controls */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .field {
+      margin-bottom: 0.9rem;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.32rem;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: "Open Sans", Arial, sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink-strong);
+      background-color: #ffffff;
+      border: 1.5px solid #9aa8ca;
+      border-radius: 8px;
+      padding: 0.56rem 0.75rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #5b6587;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(247, 209, 1, 0.55);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    /* Checkboxes */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      background-color: var(--surface-alt);
+      border: 1.5px solid #b5c0db;
+      border-radius: 8px;
+      padding: 0.38rem 0.68rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--ink);
+    }
+
+    .chip input[type="checkbox"] {
+      accent-color: var(--ink);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .chip:has(input:checked) {
+      background-color: var(--accent);
+      border-color: var(--ink);
+      color: var(--ink-strong);
+      font-weight: 700;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 1rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+
+    .progress-track {
+      height: 10px;
+      background-color: #d8dfef;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      border-right: 2px solid var(--ink);
+      transition: width 0.25s ease;
+    }
+
+    /* Preview Panel */
+    .preview-sticky {
+      position: sticky;
+      top: 1.25rem;
+    }
+
+    .preview-card {
+      background-color: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+      background-color: var(--surface-alt);
+      padding: 0.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      font-family: "Open Sans", Arial, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.42rem 0.5rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .tab-btn.active {
+      background-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .preview-box {
+      background-color: #f8fafe;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.95rem;
+      font-family: "Open Sans", Arial, sans-serif;
+      font-size: 0.86rem;
+      color: var(--ink-strong);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 290px;
+      max-height: 490px;
+      overflow-y: auto;
+      line-height: 1.55;
+      margin-bottom: 0.95rem;
+    }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .preview-actions .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .toast {
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      background-color: var(--success-bg);
+      border: 1.5px solid var(--success);
+      color: var(--success);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 1rem;
+      }
+
+      .container {
+        padding: 1rem 0.9rem 2rem;
+      }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Print */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      .topbar,
+      .notice-bar,
+      .form-column,
+      .preview-tabs,
+      .preview-actions,
+      .toast,
+      .footer {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+      }
+
+      .preview-card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .preview-box {
+        max-height: none;
+        border: 1px solid #000000;
+        border-left: 6px solid var(--accent);
+        background: #ffffff;
+        font-size: 11pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">SBAR</div>
+        <div>
+          <h1>Gerador de Checklist de Passagem de Plantão</h1>
+          <p>Monte a estrutura SBAR rapidamente, sem expor dados reais de pacientes.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-accent" id="btnExample">Preencher exemplo fictício</button>
+        <button type="button" class="btn btn-outline-light" id="btnClear">Limpar tudo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notice-bar" role="note" aria-label="Aviso de privacidade">
+      <span class="notice-pill">Privacidade / LGPD</span>
+      <p class="notice-text">
+        <strong>Não insira nomes reais, CPF ou número de prontuário.</strong>
+        Utilize apenas identificadores fictícios ou genéricos (ex.: <em>Leito 04</em>, <em>Caso A</em>).
+        Os dados permanecem somente no seu navegador.
+      </p>
+    </section>
+
+    <div class="workspace">
+      <!-- Formulário -->
+      <div class="form-column">
+        <!-- Identificação anonimizada -->
+        <section class="card" aria-labelledby="title-meta">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="sbar-letter" aria-hidden="true">#</span>
+              <div>
+                <h2 class="card-title" id="title-meta">Identificação do Plantão (Anonimizada)</h2>
+                <p class="card-subtitle">Contexto básico para organizar a passagem</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="metaSetor">Setor / Unidade</label>
+              <input type="text" id="metaSetor" placeholder="Ex.: Clínica Médica, UTI Adulto, PS" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="metaLeito">Leito / Código Fictício</label>
+              <input type="text" id="metaLeito" placeholder="Ex.: Leito 04 - Paciente A" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="metaTurno">Turno</label>
+              <select id="metaTurno">
+                <option value="Manhã">Manhã</option>
+                <option value="Tarde">Tarde</option>
+                <option value="Noite">Noite</option>
+                <option value="Plantão 12h (Diurno)">Plantão 12h (Diurno)</option>
+                <option value="Plantão 12h (Noturno)">Plantão 12h (Noturno)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="metaData">Data (opcional)</label>
+              <input type="date" id="metaData" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="metaResp">Quem passa (iniciais/função)</label>
+              <input type="text" id="metaResp" placeholder="Ex.: Enf. A.S. / Acadêmico" />
+            </div>
+          </div>
+        </section>
+
+        <!-- S - Situação -->
+        <section class="card" aria-labelledby="title-s">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="sbar-letter" aria-hidden="true">S</span>
+              <div>
+                <h2 class="card-title" id="title-s">Situação (Situation)</h2>
+                <p class="card-subtitle">O que está acontecendo agora com o caso?</p>
+              </div>
+            </div>
+            <span class="status-tag" id="tagS">Pendente</span>
+          </div>
+
+          <div class="chip-group" data-group="sChecks">
+            <label class="chip"><input type="checkbox" value="Estável no momento" /> Estável no momento</label>
+            <label class="chip"><input type="checkbox" value="Atenção / piora clínica recente" /> Atenção / piora recente</label>
+            <label class="chip"><input type="checkbox" value="Alergia registrada (checar pulseira)" /> Alergia registrada</label>
+            <label class="chip"><input type="checkbox" value="Risco de queda elevado" /> Risco de queda</label>
+            <label class="chip"><input type="checkbox" value="Risco de lesão por pressão" /> Risco de LPP</label>
+            <label class="chip"><input type="checkbox" value="Precaução / isolamento" /> Precaução / isolamento</label>
+            <label class="chip"><input type="checkbox" value="Em jejum para exame/procedimento" /> Em jejum</label>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="sText">Resumo da situação atual</label>
+            <textarea id="sText" placeholder="Ex.: Paciente em pós-operatório imediato, hemodinamicamente estável, relatando dor leve em região operatória..."></textarea>
+          </div>
+        </section>
+
+        <!-- B - Breve Histórico -->
+        <section class="card" aria-labelledby="title-b">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="sbar-letter" aria-hidden="true">B</span>
+              <div>
+                <h2 class="card-title" id="title-b">Breve Histórico (Background)</h2>
+                <p class="card-subtitle">Contexto clínico, dispositivos e medicações relevantes</p>
+              </div>
+            </div>
+            <span class="status-tag" id="tagB">Pendente</span>
+          </div>
+
+          <div class="chip-group" data-group="bChecks">
+            <label class="chip"><input type="checkbox" value="AVP pérvio" /> AVP pérvio</label>
+            <label class="chip"><input type="checkbox" value="CVC / PICC" /> CVC / PICC</label>
+            <label class="chip"><input type="checkbox" value="SVD / controle de diurese" /> SVD / diurese</label>
+            <label class="chip"><input type="checkbox" value="SNG / SNE" /> SNG / SNE</label>
+            <label class="chip"><input type="checkbox" value="Oxigenoterapia suplementar" /> O₂ suplementar</label>
+            <label class="chip"><input type="checkbox" value="Antibioticoterapia em curso" /> Antibiótico em curso</label>
+            <label class="chip"><input type="checkbox" value="Drogas vasoativas / sedação" /> DVA / sedação</label>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="bText">Motivo da internação, comorbidades e medicações críticas</label>
+            <textarea id="bText" placeholder="Ex.: Internação por quadro respiratório; histórico de HAS e DM2; em uso de antimicrobiano IV e profilaxia de TEV..."></textarea>
+          </div>
+        </section>
+
+        <!-- A - Avaliação -->
+        <section class="card" aria-labelledby="title-a">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="sbar-letter" aria-hidden="true">A</span>
+              <div>
+                <h2 class="card-title" id="title-a">Avaliação (Assessment)</h2>
+                <p class="card-subtitle">Sinais vitais, evolução do plantão e sua impressão clínica</p>
+              </div>
+            </div>
+            <span class="status-tag" id="tagA">Pendente</span>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 0.85rem;">
+            <div class="field" style="margin-bottom: 0;">
+              <label class="field-label" for="aPA">PA (mmHg)</label>
+              <input type="text" id="aPA" placeholder="Ex.: 120/80" />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label class="field-label" for="aFC">FC (bpm)</label>
+              <input type="text" id="aFC" placeholder="Ex.: 82" />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label class="field-label" for="aSpO2">SpO₂ (%)</label>
+              <input type="text" id="aSpO2" placeholder="Ex.: 97% AA" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 0.85rem;">
+            <div class="field" style="margin-bottom: 0;">
+              <label class="field-label" for="aFR">FR (irpm)</label>
+              <input type="text" id="aFR" placeholder="Ex.: 18" />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label class="field-label" for="aTax">Tax (°C)</label>
+              <input type="text" id="aTax" placeholder="Ex.: 36,5" />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label class="field-label" for="aDor">Dor (0–10)</label>
+              <input type="text" id="aDor" placeholder="Ex.: 2/10" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="aText">Evolução do turno e avaliação de enfermagem</label>
+            <textarea id="aText" placeholder="Ex.: Consciente, orientado (Glasgow 15), boa aceitação da dieta, diurese presente e clara, curativo limpo e seco..."></textarea>
+          </div>
+        </section>
+
+        <!-- R - Recomendação -->
+        <section class="card" aria-labelledby="title-r">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="sbar-letter" aria-hidden="true">R</span>
+              <div>
+                <h2 class="card-title" id="title-r">Recomendação (Recommendation)</h2>
+                <p class="card-subtitle">Pendências prioritárias e ações para o próximo turno</p>
+              </div>
+            </div>
+            <span class="status-tag" id="tagR">Pendente</span>
+          </div>
+
+          <div class="chip-group" data-group="rChecks">
+            <label class="chip"><input type="checkbox" value="Reavaliar sinais vitais" /> Reavaliar SSVV</label>
+            <label class="chip"><input type="checkbox" value="Coletar/checar exames laboratoriais ou imagem" /> Checar exames</label>
+            <label class="chip"><input type="checkbox" value="Realizar troca de curativo" /> Troca de curativo</label>
+            <label class="chip"><input type="checkbox" value="Administrar medicação de horário crítico" /> Medicação crítica</label>
+            <label class="chip"><input type="checkbox" value="Solicitar reavaliação médica se alteração" /> Escalonar p/ médico</label>
+            <label class="chip"><input type="checkbox" value="Orientar família / preparo para alta" /> Alta / orientação</label>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="rText">Plano de ação e horários importantes</label>
+            <textarea id="rText" placeholder="Ex.: Checar resultado de hemograma às 16h, reavaliar dor após analgesia, confirmar liberação de dieta com equipe médica..."></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- Painel de Pré-visualização -->
+      <aside class="preview-sticky" aria-label="Pré-visualização do checklist SBAR">
+        <div class="preview-card">
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Completude do SBAR</span>
+              <span id="progressLabel">0/4 etapas</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progressBar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div class="preview-tabs" role="tablist" aria-label="Formato de exportação">
+            <button type="button" class="tab-btn active" data-format="simples" role="tab" aria-selected="true">Texto simples</button>
+            <button type="button" class="tab-btn" data-format="checklist" role="tab" aria-selected="false">Checklist</button>
+            <button type="button" class="tab-btn" data-format="chat" role="tab" aria-selected="false">Resumo chat</button>
+          </div>
+
+          <pre class="preview-box" id="previewBox" aria-live="polite"></pre>
+
+          <div class="preview-actions">
+            <button type="button" class="btn btn-accent btn-full" id="btnCopy">Copiar modelo pronto</button>
+            <button type="button" class="btn btn-primary" id="btnDownload">Baixar .TXT</button>
+            <button type="button" class="btn btn-outline" id="btnPrint">Imprimir / PDF</button>
+          </div>
+
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      Modelo educacional de apoio à passagem de plantão (SBAR). Sempre siga os protocolos institucionais e preserve o sigilo de dados de pacientes.
+    </footer>
+  </main>
+
+  <script>
+    const state = {
+      format: "simples",
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    const fields = {
+      metaSetor: el("metaSetor"),
+      metaLeito: el("metaLeito"),
+      metaTurno: el("metaTurno"),
+      metaData: el("metaData"),
+      metaResp: el("metaResp"),
+      sText: el("sText"),
+      bText: el("bText"),
+      aPA: el("aPA"),
+      aFC: el("aFC"),
+      aSpO2: el("aSpO2"),
+      aFR: el("aFR"),
+      aTax: el("aTax"),
+      aDor: el("aDor"),
+      aText: el("aText"),
+      rText: el("rText"),
+    };
+
+    function getCheckedValues(groupName) {
+      return Array.from(
+        document.querySelectorAll(`[data-group="${groupName}"] input[type="checkbox"]:checked`)
+      ).map((input) => input.value);
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return "";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function buildVitals() {
+      const items = [];
+      if (fields.aPA.value.trim()) items.push(`PA ${fields.aPA.value.trim()} mmHg`);
+      if (fields.aFC.value.trim()) items.push(`FC ${fields.aFC.value.trim()} bpm`);
+      if (fields.aFR.value.trim()) items.push(`FR ${fields.aFR.value.trim()} irpm`);
+      if (fields.aSpO2.value.trim()) items.push(`SpO₂ ${fields.aSpO2.value.trim()}`);
+      if (fields.aTax.value.trim()) items.push(`Tax ${fields.aTax.value.trim()} °C`);
+      if (fields.aDor.value.trim()) items.push(`Dor ${fields.aDor.value.trim()}`);
+      return items.join(" | ");
+    }
+
+    function updateProgress() {
+      const sDone = getCheckedValues("sChecks").length > 0 || fields.sText.value.trim().length > 0;
+      const bDone = getCheckedValues("bChecks").length > 0 || fields.bText.value.trim().length > 0;
+      const aDone = buildVitals().length > 0 || fields.aText.value.trim().length > 0;
+      const rDone = getCheckedValues("rChecks").length > 0 || fields.rText.value.trim().length > 0;
+
+      const setTag = (id, done) => {
+        const tag = el(id);
+        tag.textContent = done ? "Preenchido" : "Pendente";
+        tag.classList.toggle("done", done);
+      };
+
+      setTag("tagS", sDone);
+      setTag("tagB", bDone);
+      setTag("tagA", aDone);
+      setTag("tagR", rDone);
+
+      const total = [sDone, bDone, aDone, rDone].filter(Boolean).length;
+      el("progressLabel").textContent = `${total}/4 etapas`;
+      el("progressFill").style.width = `${(total / 4) * 100}%`;
+      el("progressBar").setAttribute("aria-valuenow", String(total));
+    }
+
+    function generateOutput() {
+      const setor = fields.metaSetor.value.trim() || "Não informado";
+      const leito = fields.metaLeito.value.trim() || "Leito/Código não informado";
+      const turno = fields.metaTurno.value;
+      const dataBR = formatDateBR(fields.metaData.value) || "Data não informada";
+      const resp = fields.metaResp.value.trim() || "Não informado";
+
+      const sChecks = getCheckedValues("sChecks");
+      const bChecks = getCheckedValues("bChecks");
+      const rChecks = getCheckedValues("rChecks");
+      const vitals = buildVitals();
+
+      const sText = fields.sText.value.trim();
+      const bText = fields.bText.value.trim();
+      const aText = fields.aText.value.trim();
+      const rText = fields.rText.value.trim();
+
+      if (state.format === "checklist") {
+        const lines = [
+          "# CHECKLIST DE PASSAGEM DE PLANTÃO (SBAR)",
+          `Setor: ${setor} | Identificador: ${leito}`,
+          `Turno: ${turno} | Data: ${dataBR} | Passagem por: ${resp}`,
+          "",
+          "## S — SITUAÇÃO",
+          ...(sChecks.length ? sChecks.map((c) => `- [x] ${c}`) : ["- [ ] Sem alertas rápidos marcados"]),
+          sText ? `Observação: ${sText}` : "Observação: —",
+          "",
+          "## B — BREVE HISTÓRICO",
+          ...(bChecks.length ? bChecks.map((c) => `- [x] ${c}`) : ["- [ ] Sem dispositivos/itens marcados"]),
+          bText ? `Histórico: ${bText}` : "Histórico: —",
+          "",
+          "## A — AVALIAÇÃO",
+          vitals ? `- [x] SSVV: ${vitals}` : "- [ ] SSVV: não informados",
+          aText ? `Avaliação: ${aText}` : "Avaliação: —",
+          "",
+          "## R — RECOMENDAÇÃO",
+          ...(rChecks.length ? rChecks.map((c) => `- [ ] ${c}`) : ["- [ ] Sem pendências rápidas marcadas"]),
+          rText ? `Plano/horários: ${rText}` : "Plano/horários: —",
+        ];
+        return lines.join("\n");
+      }
+
+      if (state.format === "chat") {
+        const lines = [
+          `*PASSAGEM DE PLANTÃO — SBAR*`,
+          `Setor: ${setor} | ${leito}`,
+          `Turno: ${turno} (${dataBR}) | Resp.: ${resp}`,
+          "",
+          `*S - Situação:* ${[...sChecks, sText].filter(Boolean).join(". ") || "—"}`,
+          `*B - Histórico:* ${[...bChecks, bText].filter(Boolean).join(". ") || "—"}`,
+          `*A - Avaliação:* ${[vitals ? `SSVV (${vitals})` : "", aText].filter(Boolean).join(". ") || "—"}`,
+          `*R - Recomendação:* ${[...rChecks, rText].filter(Boolean).join(". ") || "—"}`,
+          "",
+          `_Obs.: registro anonimizado (sem dados pessoais do paciente)._`,
+        ];
+        return lines.join("\n");
+      }
+
+      // Texto simples
+      const lines = [
+        "PASSAGEM DE PLANTÃO — ESTRUTURA SBAR (ANONIMIZADA)",
+        "--------------------------------------------------",
+        `Setor: ${setor}`,
+        `Identificador fictício: ${leito}`,
+        `Turno: ${turno} | Data: ${dataBR}`,
+        `Responsável pela passagem: ${resp}`,
+        "",
+        "S — SITUAÇÃO:",
+        sChecks.length ? `  Itens: ${sChecks.join("; ")}.` : "  Itens: —",
+        `  Resumo: ${sText || "—"}`,
+        "",
+        "B — BREVE HISTÓRICO:",
+        bChecks.length ? `  Dispositivos/Contexto: ${bChecks.join("; ")}.` : "  Dispositivos/Contexto: —",
+        `  Detalhes: ${bText || "—"}`,
+        "",
+        "A — AVALIAÇÃO:",
+        `  Sinais vitais: ${vitals || "—"}`,
+        `  Evolução: ${aText || "—"}`,
+        "",
+        "R — RECOMENDAÇÃO:",
+        rChecks.length ? `  Prioridades: ${rChecks.join("; ")}.` : "  Prioridades: —",
+        `  Plano: ${rText || "—"}`,
+      ];
+      return lines.join("\n");
+    }
+
+    function render() {
+      updateProgress();
+      el("previewBox").textContent = generateOutput();
+    }
+
+    function showToast(msg) {
+      const toast = el("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2800);
+    }
+
+    function fillExample() {
+      fields.metaSetor.value = "Clínica Médica";
+      fields.metaLeito.value = "Leito 04 — Caso A";
+      fields.metaTurno.value = "Tarde";
+      fields.metaData.value = new Date().toISOString().slice(0, 10);
+      fields.metaResp.value = "Enf. A.P.";
+
+      document.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = false));
+      const checkValues = [
+        "Estável no momento",
+        "Risco de queda elevado",
+        "AVP pérvio",
+        "Antibioticoterapia em curso",
+        "Reavaliar sinais vitais",
+        "Coletar/checar exames laboratoriais ou imagem",
+      ];
+      document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        if (checkValues.includes(cb.value)) cb.checked = true;
+      });
+
+      fields.sText.value =
+        "Caso em observação por quadro infeccioso leve, estável hemodinamicamente e sem queixas respiratórias agudas.";
+      fields.bText.value =
+        "Internação há 48h para tratamento antimicrobiano IV. Sem alergias relatadas. AVP em MSE pérvio e sem sinais flogísticos.";
+      fields.aPA.value = "122/78";
+      fields.aFC.value = "80";
+      fields.aFR.value = "17";
+      fields.aSpO2.value = "97% AA";
+      fields.aTax.value = "36,6";
+      fields.aDor.value = "1/10";
+      fields.aText.value =
+        "Consciente, orientado, deambulando com auxílio. Boa aceitação da dieta e diurese espontânea clara.";
+      fields.rText.value =
+        "Checar resultado de hemograma às 18h, manter vigilância para febre e reavaliar necessidade de analgesia.";
+
+      render();
+      showToast("Exemplo fictício carregado!");
+    }
+
+    function clearForm() {
+      Object.values(fields).forEach((input) => {
+        if (input.tagName === "SELECT") {
+          input.selectedIndex = 0;
+        } else {
+          input.value = "";
+        }
+      });
+      document.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = false));
+      render();
+      showToast("Formulário limpo.");
+    }
+
+    // Event listeners
+    document.querySelectorAll("input, select, textarea").forEach((node) => {
+      node.addEventListener("input", render);
+      node.addEventListener("change", render);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        state.format = btn.dataset.format;
+        render();
+      });
+    });
+
+    el("btnExample").addEventListener("click", fillExample);
+    el("btnClear").addEventListener("click", clearForm);
+
+    el("btnCopy").addEventListener("click", async () => {
+      const text = generateOutput();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Modelo SBAR copiado para a área de transferência!");
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("Modelo SBAR copiado!");
+      }
+    });
+
+    el("btnDownload").addEventListener("click", () => {
+      const text = generateOutput();
+      const rawLeito = (fields.metaLeito.value.trim() || "modelo")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `checklist-sbar-${rawLeito || "plantao"}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Arquivo .TXT baixado com sucesso!");
+    });
+
+    el("btnPrint").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Data padrão = hoje
+    fields.metaData.value = new Date().toISOString().slice(0, 10);
+    render();
+  </script>
+</body>
+</html>
