@@ -1,8 +1,16 @@
 <!DOCTYPE html>
+<!--
+  © 2026 Amanda Pimentel — Todos os direitos reservados.
+  Proibida a cópia, reprodução, modificação, redistribuição ou raspagem automatizada
+  deste código-fonte e conteúdo sem autorização expressa da autora.
+-->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Amanda Pimentel" />
+  <meta name="copyright" content="© 2026 Amanda Pimentel — Todos os direitos reservados." />
+  <meta name="robots" content="noarchive, nosnippet, noimageindex" />
   <title>Gerador de Checklist SBAR — Passagem de Plantão</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -827,7 +835,8 @@
     </div>
 
     <footer class="footer">
-      Modelo educacional de apoio à passagem de plantão (SBAR). Sempre siga os protocolos institucionais e preserve o sigilo de dados de pacientes.
+      <strong>© 2026 Amanda Pimentel — Todos os direitos reservados.</strong><br />
+      Modelo educacional de apoio à passagem de plantão (SBAR). Proibida a cópia, reprodução ou redistribuição deste código sem autorização expressa.
     </footer>
   </main>
 
@@ -1119,6 +1128,34 @@
     // Data padrão = hoje
     fields.metaData.value = new Date().toISOString().slice(0, 10);
     render();
+
+    // Proteção básica de direitos autorais (camada dissuasória no cliente)
+    function isEditableTarget(target) {
+      if (!target) return false;
+      const tag = target.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.id === "previewBox";
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      if (!isEditableTarget(e.target)) {
+        e.preventDefault();
+        showToast("© 2026 Amanda Pimentel — Código e layout protegidos por direitos autorais.");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const key = (e.key || "").toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      const blockedInspect =
+        e.key === "F12" ||
+        (ctrlOrMeta && e.shiftKey && (key === "i" || key === "j" || key === "c")) ||
+        (ctrlOrMeta && (key === "u" || key === "s"));
+
+      if (blockedInspect) {
+        e.preventDefault();
+        showToast("Ação bloqueada — © 2026 Amanda Pimentel. Todos os direitos reservados.");
+      }
+    });
   </script>
 </body>
 </html>
