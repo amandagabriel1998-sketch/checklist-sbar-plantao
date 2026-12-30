@@ -648,11 +648,9 @@
             <div class="field">
               <label class="field-label" for="metaTurno">Turno</label>
               <select id="metaTurno">
-                <option value="Manhã">Manhã</option>
-                <option value="Tarde">Tarde</option>
-                <option value="Noite">Noite</option>
-                <option value="Plantão 12h (Diurno)">Plantão 12h (Diurno)</option>
-                <option value="Plantão 12h (Noturno)">Plantão 12h (Noturno)</option>
+                <option value="ROTINA">ROTINA</option>
+                <option value="DIURNO">DIURNO</option>
+                <option value="NOTURNO">NOTURNO</option>
               </select>
             </div>
             <div class="field">
@@ -1016,7 +1014,7 @@
     function fillExample() {
       fields.metaSetor.value = "Clínica Médica";
       fields.metaLeito.value = "Leito 04 — Caso A";
-      fields.metaTurno.value = "Tarde";
+      fields.metaTurno.value = "DIURNO";
       fields.metaData.value = new Date().toISOString().slice(0, 10);
       fields.metaResp.value = "Enf. A.P.";
 
