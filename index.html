@@ -589,7 +589,174 @@
         font-size: 11pt;
       }
     }
+    /* Card expansível de apoio via Pix */
+    .pix-support-card {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.45s ease, opacity 0.35s ease, margin-top 0.35s ease, padding 0.35s ease;
+      margin-top: 0;
+      padding: 0 1rem;
+      text-align: left;
+      border-top: 0 solid var(--border);
+    }
+
+    .pix-support-card.expanded {
+      max-height: 1100px;
+      opacity: 1;
+      margin-top: 1.25rem;
+      padding: 1.25rem 0.5rem 0.25rem;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .pix-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .pix-info-box {
+      background-color: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .pix-info-row {
+      margin-bottom: 0.55rem;
+    }
+
+    .pix-info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pix-info-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .pix-info-value {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink-strong);
+      word-break: break-word;
+    }
+
+    .pix-key-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .pix-key-input {
+      width: 100%;
+      font-family: "Open Sans", Arial, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+      background-color: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .pix-amounts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.45rem;
+    }
+
+    .pix-amount-btn {
+      font-family: "Open Sans", Arial, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.38rem 0.72rem;
+      border-radius: 8px;
+      border: 1.5px solid #9aa8ca;
+      background-color: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .pix-amount-btn.active {
+      background-color: var(--accent);
+      border-color: var(--ink);
+      color: var(--ink-strong);
+    }
+
+    .pix-qr-panel {
+      background-color: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .pix-qr-frame {
+      background-color: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0.5rem auto 0.7rem;
+      min-width: 184px;
+      min-height: 184px;
+    }
+
+    .pix-qr-frame img {
+      width: 170px;
+      height: 170px;
+      display: block;
+    }
+
+    .pix-qr-caption {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .pix-toast {
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      background-color: var(--success-bg);
+      border: 1.5px solid var(--success);
+      color: var(--success);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+
+    .pix-toast.show {
+      display: block;
+    }
+
+    @media (max-width: 720px) {
+      .pix-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KBZF6HCLP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0KBZF6HCLP');
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -602,7 +769,7 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <a href="apoie.html" class="btn btn-accent" style="text-decoration: none;">Apoie este projeto</a>
+        <button type="button" class="btn btn-accent" id="btnTopSupport">☕ Apoie este projeto</button>
         <button type="button" class="btn btn-outline-light" id="btnExample">Preencher exemplo fictício</button>
         <button type="button" class="btn btn-outline-light" id="btnClear">Limpar tudo</button>
       </div>
@@ -868,14 +1035,62 @@
       </aside>
     </div>
 
-    <section aria-label="Apoie este projeto e envie sugestões" style="margin-top: 2rem; background: #ffffff; border: 2px solid #050a30; border-radius: 14px; padding: 1.5rem 1.25rem; text-align: center; box-shadow: 0 6px 20px rgba(5, 10, 48, 0.08);">
+    <section id="apoio-section" aria-label="Apoie este projeto e envie sugestões" style="margin-top: 2rem; background: #ffffff; border: 2px solid #050a30; border-radius: 14px; padding: 1.5rem 1.25rem; text-align: center; box-shadow: 0 6px 20px rgba(5, 10, 48, 0.08);">
       <span style="display: inline-block; background: #f7d101; color: #050a30; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.32rem 0.9rem; border-radius: 999px; margin-bottom: 0.75rem;">☕ APOIE ESTE PROJETO</span>
       <p style="max-width: 720px; margin: 0 auto 1.15rem; font-size: 0.96rem; color: #050a30; line-height: 1.55;">
         Gostou de usar por aqui? Esse gerador é feito com muito carinho para ajudar estudantes e profissionais de Enfermagem. Se quiser contribuir com um cafezinho via Pix para manter o site no ar e trazer novas ferramentas, eu agradeço de coração! 💛
       </p>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
-        <a href="apoie.html" class="btn btn-accent" style="border: 2px solid #050a30; color: #000000; text-decoration: none; padding: 0.68rem 1.25rem; font-size: 0.94rem;">☕ Apoie este projeto</a>
+        <button type="button" id="btnTogglePix" aria-expanded="false" aria-controls="pix-support-card" class="btn btn-accent" style="border: 2px solid #050a30; color: #000000; padding: 0.68rem 1.25rem; font-size: 0.94rem;">☕ Apoie este projeto</button>
         <a href="https://wa.me/5521984276457?text=Ol%C3%A1%2C%20Amanda!%20Tenho%20uma%20sugest%C3%A3o%20para%20o%20Gerador%20de%20Checklist%20SBAR." target="_blank" rel="noopener noreferrer" class="btn" style="background-color: #169948; color: #ffffff; border: 2px solid #050a30; text-decoration: none; padding: 0.68rem 1.25rem; font-size: 0.94rem;">💬 Sugestões no WhatsApp: (21) 98427-6457</a>
+      </div>
+
+      <div id="pix-support-card" class="pix-support-card" aria-hidden="true">
+        <div class="pix-grid">
+          <div>
+            <div class="pix-info-box">
+              <div class="pix-info-row">
+                <span class="pix-info-label">Favorecida</span>
+                <span class="pix-info-value">AMANDA GABRIEL PIMENTEL</span>
+              </div>
+              <div class="pix-info-row">
+                <span class="pix-info-label">Informações ao pagador</span>
+                <span class="pix-info-value">Site Educacional da Amanda Pimentel</span>
+              </div>
+              <div class="pix-info-row">
+                <span class="pix-info-label">Tipo de chave</span>
+                <span class="pix-info-value">Chave aleatória (Pix)</span>
+              </div>
+            </div>
+
+            <div class="pix-key-box">
+              <label class="pix-info-label" for="pixKey">Chave Pix aleatória</label>
+              <input type="text" id="pixKey" class="pix-key-input" readonly value="6b5f0742-540c-4895-bf3c-496ab88f7b6d" />
+              <button type="button" class="btn btn-accent" id="btnCopyPixKey" style="border: 2px solid #050a30; color: #000000;">Copiar chave Pix</button>
+            </div>
+
+            <div>
+              <span class="pix-info-label">Valor opcional (atualiza o QR Code)</span>
+              <div class="pix-amounts" role="group" aria-label="Valores sugeridos">
+                <button type="button" class="pix-amount-btn active" data-value="">Livre</button>
+                <button type="button" class="pix-amount-btn" data-value="5.00">R$ 5</button>
+                <button type="button" class="pix-amount-btn" data-value="10.00">R$ 10</button>
+                <button type="button" class="pix-amount-btn" data-value="20.00">R$ 20</button>
+                <button type="button" class="pix-amount-btn" data-value="50.00">R$ 50</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pix-qr-panel" aria-label="QR Code Pix">
+            <div class="pix-info-label">Escaneie no app do seu banco</div>
+            <div class="pix-qr-frame">
+              <img id="pixQrImage" alt="QR Code Pix para Amanda Gabriel Pimentel" />
+            </div>
+            <p class="pix-qr-caption" id="pixQrCaption">Valor livre — você define no aplicativo do banco.</p>
+            <button type="button" class="btn btn-primary" id="btnCopyPixPayload" style="width: 100%;">Copiar Pix Copia e Cola</button>
+          </aside>
+        </div>
+        <div class="pix-toast" id="pixToast" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1259,6 +1474,118 @@
         e.preventDefault();
         showToast("Ação bloqueada — © 2026 Amanda Pimentel. Todos os direitos reservados.");
       }
+    });
+    // Card expansível de apoio via Pix (sem sair do site)
+    const PIX_KEY = "6b5f0742-540c-4895-bf3c-496ab88f7b6d";
+    const PIX_MERCHANT = "AMANDA GABRIEL PIMENTEL";
+    const PIX_CITY = "BRASIL";
+    const PIX_DESC = "Site Educacional Amanda";
+
+    function emvField(id, value) {
+      return `${id}${String(value.length).padStart(2, "0")}${value}`;
+    }
+
+    function pixCrc16(payload) {
+      let crc = 0xffff;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function buildPixPayload(amount) {
+      const gui = emvField("00", "br.gov.bcb.pix");
+      const key = emvField("01", PIX_KEY);
+      const desc = emvField("02", PIX_DESC.slice(0, 25));
+      const mai = emvField("26", gui + key + desc);
+      const raw = [
+        emvField("00", "01"),
+        emvField("01", "11"),
+        mai,
+        emvField("52", "0000"),
+        emvField("53", "986"),
+        amount ? emvField("54", amount) : "",
+        emvField("58", "BR"),
+        emvField("59", PIX_MERCHANT.slice(0, 25)),
+        emvField("60", PIX_CITY.slice(0, 15)),
+        emvField("62", emvField("05", "***")),
+        "6304",
+      ].join("");
+      return raw + pixCrc16(raw);
+    }
+
+    let currentPixPayload = "";
+
+    function showPixToast(msg) {
+      const toast = el("pixToast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showPixToast._timer);
+      showPixToast._timer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    async function copyPixText(text, okMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showPixToast(okMsg);
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showPixToast(okMsg);
+      }
+    }
+
+    function updatePixQR(amount) {
+      currentPixPayload = buildPixPayload(amount);
+      el("pixQrImage").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(currentPixPayload)}`;
+      el("pixQrCaption").textContent = amount
+        ? `Valor selecionado: R$ ${amount.replace(".", ",")}`
+        : "Valor livre — você define no aplicativo do banco.";
+    }
+
+    function setPixExpanded(expanded) {
+      const card = el("pix-support-card");
+      const btn = el("btnTogglePix");
+      card.classList.toggle("expanded", expanded);
+      card.setAttribute("aria-hidden", String(!expanded));
+      btn.setAttribute("aria-expanded", String(expanded));
+      if (expanded && !currentPixPayload) {
+        updatePixQR("");
+      }
+    }
+
+    el("btnTogglePix").addEventListener("click", () => {
+      const isExpanded = el("pix-support-card").classList.contains("expanded");
+      setPixExpanded(!isExpanded);
+    });
+
+    el("btnTopSupport").addEventListener("click", () => {
+      setPixExpanded(true);
+      el("apoio-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.querySelectorAll(".pix-amount-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pix-amount-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        updatePixQR(btn.dataset.value);
+      });
+    });
+
+    el("btnCopyPixKey").addEventListener("click", () => {
+      copyPixText(PIX_KEY, "Chave Pix aleatória copiada!");
+    });
+
+    el("btnCopyPixPayload").addEventListener("click", () => {
+      copyPixText(currentPixPayload, "Código Pix Copia e Cola copiado!");
     });
   </script>
 </body>
