@@ -691,6 +691,11 @@
             <label class="field-label" for="sText">Resumo da situação atual</label>
             <textarea id="sText" placeholder="Ex.: Paciente em pós-operatório imediato, hemodinamicamente estável, relatando dor leve em região operatória..."></textarea>
           </div>
+
+          <div class="field">
+            <label class="field-label" for="sAlergias">Alergias (medicamentosas, alimentares, látex)</label>
+            <input type="text" id="sAlergias" placeholder="Ex.: Nega alergias / Dipirona, penicilina, látex..." />
+          </div>
         </section>
 
         <!-- B - Breve Histórico -->
@@ -718,7 +723,17 @@
 
           <div class="field">
             <label class="field-label" for="bText">Motivo da internação, comorbidades e medicações críticas</label>
-            <textarea id="bText" placeholder="Ex.: Internação por quadro respiratório; histórico de HAS e DM2; em uso de antimicrobiano IV e profilaxia de TEV..."></textarea>
+            <textarea id="bText" placeholder="Ex.: Internação por quadro respiratório; histórico de HAS e DM2; profilaxia de TEV..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="bAntibioticos">Antibióticos em uso (qual, dose, dia D0/D1... e previsão de término)</label>
+            <textarea id="bAntibioticos" placeholder="Ex.: Ceftriaxona 1g IV 12/12h (D3/7 — início 27/12); Azitromicina 500mg VO 1x/dia (D3/5)..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="bSondas">Sondas e dispositivos (data de instalação / última troca)</label>
+            <textarea id="bSondas" placeholder="Ex.: AVP MSE #20 (inst.: 28/12); SVD (inst.: 27/12); SNE (inst.: 26/12, RX confirmado); CVC (inst.: ...)"></textarea>
           </div>
         </section>
 
@@ -767,7 +782,22 @@
 
           <div class="field">
             <label class="field-label" for="aText">Evolução do turno e avaliação de enfermagem</label>
-            <textarea id="aText" placeholder="Ex.: Consciente, orientado (Glasgow 15), boa aceitação da dieta, diurese presente e clara, curativo limpo e seco..."></textarea>
+            <textarea id="aText" placeholder="Ex.: Consciente, orientado (Glasgow 15), boa aceitação da dieta, diurese presente e clara..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="aExames">Exames laboratoriais coletados e resultados</label>
+            <textarea id="aExames" placeholder="Ex.: Hemograma e PCR coletados em 29/12 06h — Leuco 11.200, PCR 42 mg/L; Hb 12,1; Cr 0,9. Hemocultura aguardando laudo."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="aTC">TC / Exames de imagem (data e resultado)</label>
+            <textarea id="aTC" placeholder="Ex.: TC de tórax (28/12): discreta opacidade em vidro fosco em base direita, sem derrame pleural. TC de crânio: sem alterações agudas."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="aCurativo">Ferida / Curativo utilizado (local, aspecto, cobertura e troca)</label>
+            <textarea id="aCurativo" placeholder="Ex.: Ferida operatória em abdome / LPP sacral estágio II — aspecto limpo, sem sinais flogísticos; curativo com hidrocoloide (ou AGE + gaze/filme); última troca 29/12."></textarea>
           </div>
         </section>
 
@@ -796,6 +826,11 @@
           <div class="field">
             <label class="field-label" for="rText">Plano de ação e horários importantes</label>
             <textarea id="rText" placeholder="Ex.: Checar resultado de hemograma às 16h, reavaliar dor após analgesia, confirmar liberação de dieta com equipe médica..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="rConduta">Conduta de enfermagem (cuidados realizados e a manter)</label>
+            <textarea id="rConduta" placeholder="Ex.: Manter cabeceira elevada 30°, mudança de decúbito 2/2h, controle rigoroso de diurese, vigilância de sinais flogísticos no AVP, manter curativo ocluído e trocar se sujidade/umidade..."></textarea>
           </div>
         </section>
       </div>
@@ -852,7 +887,10 @@
       metaData: el("metaData"),
       metaResp: el("metaResp"),
       sText: el("sText"),
+      sAlergias: el("sAlergias"),
       bText: el("bText"),
+      bAntibioticos: el("bAntibioticos"),
+      bSondas: el("bSondas"),
       aPA: el("aPA"),
       aFC: el("aFC"),
       aSpO2: el("aSpO2"),
@@ -860,7 +898,11 @@
       aTax: el("aTax"),
       aDor: el("aDor"),
       aText: el("aText"),
+      aExames: el("aExames"),
+      aTC: el("aTC"),
+      aCurativo: el("aCurativo"),
       rText: el("rText"),
+      rConduta: el("rConduta"),
     };
 
     function getCheckedValues(groupName) {
@@ -888,10 +930,25 @@
     }
 
     function updateProgress() {
-      const sDone = getCheckedValues("sChecks").length > 0 || fields.sText.value.trim().length > 0;
-      const bDone = getCheckedValues("bChecks").length > 0 || fields.bText.value.trim().length > 0;
-      const aDone = buildVitals().length > 0 || fields.aText.value.trim().length > 0;
-      const rDone = getCheckedValues("rChecks").length > 0 || fields.rText.value.trim().length > 0;
+      const sDone =
+        getCheckedValues("sChecks").length > 0 ||
+        fields.sText.value.trim().length > 0 ||
+        fields.sAlergias.value.trim().length > 0;
+      const bDone =
+        getCheckedValues("bChecks").length > 0 ||
+        fields.bText.value.trim().length > 0 ||
+        fields.bAntibioticos.value.trim().length > 0 ||
+        fields.bSondas.value.trim().length > 0;
+      const aDone =
+        buildVitals().length > 0 ||
+        fields.aText.value.trim().length > 0 ||
+        fields.aExames.value.trim().length > 0 ||
+        fields.aTC.value.trim().length > 0 ||
+        fields.aCurativo.value.trim().length > 0;
+      const rDone =
+        getCheckedValues("rChecks").length > 0 ||
+        fields.rText.value.trim().length > 0 ||
+        fields.rConduta.value.trim().length > 0;
 
       const setTag = (id, done) => {
         const tag = el(id);
@@ -923,9 +980,16 @@
       const vitals = buildVitals();
 
       const sText = fields.sText.value.trim();
+      const sAlergias = fields.sAlergias.value.trim();
       const bText = fields.bText.value.trim();
+      const bAntibioticos = fields.bAntibioticos.value.trim();
+      const bSondas = fields.bSondas.value.trim();
       const aText = fields.aText.value.trim();
+      const aExames = fields.aExames.value.trim();
+      const aTC = fields.aTC.value.trim();
+      const aCurativo = fields.aCurativo.value.trim();
       const rText = fields.rText.value.trim();
+      const rConduta = fields.rConduta.value.trim();
 
       if (state.format === "checklist") {
         const lines = [
@@ -935,19 +999,26 @@
           "",
           "## S — SITUAÇÃO",
           ...(sChecks.length ? sChecks.map((c) => `- [x] ${c}`) : ["- [ ] Sem alertas rápidos marcados"]),
+          `Alergias: ${sAlergias || "—"}`,
           sText ? `Observação: ${sText}` : "Observação: —",
           "",
           "## B — BREVE HISTÓRICO",
           ...(bChecks.length ? bChecks.map((c) => `- [x] ${c}`) : ["- [ ] Sem dispositivos/itens marcados"]),
           bText ? `Histórico: ${bText}` : "Histórico: —",
+          `Antibióticos em uso: ${bAntibioticos || "—"}`,
+          `Sondas / Dispositivos (instalação): ${bSondas || "—"}`,
           "",
           "## A — AVALIAÇÃO",
           vitals ? `- [x] SSVV: ${vitals}` : "- [ ] SSVV: não informados",
           aText ? `Avaliação: ${aText}` : "Avaliação: —",
+          `Exames laboratoriais: ${aExames || "—"}`,
+          `TC / Imagem: ${aTC || "—"}`,
+          `Ferida / Curativo: ${aCurativo || "—"}`,
           "",
           "## R — RECOMENDAÇÃO",
           ...(rChecks.length ? rChecks.map((c) => `- [ ] ${c}`) : ["- [ ] Sem pendências rápidas marcadas"]),
           rText ? `Plano/horários: ${rText}` : "Plano/horários: —",
+          `Conduta de enfermagem: ${rConduta || "—"}`,
         ];
         return lines.join("\n");
       }
@@ -958,10 +1029,10 @@
           `Setor: ${setor} | ${leito}`,
           `Turno: ${turno} (${dataBR}) | Resp.: ${resp}`,
           "",
-          `*S - Situação:* ${[...sChecks, sText].filter(Boolean).join(". ") || "—"}`,
-          `*B - Histórico:* ${[...bChecks, bText].filter(Boolean).join(". ") || "—"}`,
-          `*A - Avaliação:* ${[vitals ? `SSVV (${vitals})` : "", aText].filter(Boolean).join(". ") || "—"}`,
-          `*R - Recomendação:* ${[...rChecks, rText].filter(Boolean).join(". ") || "—"}`,
+          `*S - Situação:* ${[...sChecks, sAlergias ? `Alergias: ${sAlergias}` : "", sText].filter(Boolean).join(". ") || "—"}`,
+          `*B - Histórico:* ${[...bChecks, bText, bAntibioticos ? `ATB: ${bAntibioticos}` : "", bSondas ? `Sondas/Disp.: ${bSondas}` : ""].filter(Boolean).join(". ") || "—"}`,
+          `*A - Avaliação:* ${[vitals ? `SSVV (${vitals})` : "", aText, aExames ? `Exames: ${aExames}` : "", aTC ? `TC/Imagem: ${aTC}` : "", aCurativo ? `Ferida/Curativo: ${aCurativo}` : ""].filter(Boolean).join(". ") || "—"}`,
+          `*R - Recomendação:* ${[...rChecks, rText, rConduta ? `Conduta Enf.: ${rConduta}` : ""].filter(Boolean).join(". ") || "—"}`,
           "",
           `_Obs.: registro anonimizado (sem dados pessoais do paciente)._`,
         ];
@@ -979,19 +1050,26 @@
         "",
         "S — SITUAÇÃO:",
         sChecks.length ? `  Itens: ${sChecks.join("; ")}.` : "  Itens: —",
+        `  Alergias: ${sAlergias || "—"}`,
         `  Resumo: ${sText || "—"}`,
         "",
         "B — BREVE HISTÓRICO:",
         bChecks.length ? `  Dispositivos/Contexto: ${bChecks.join("; ")}.` : "  Dispositivos/Contexto: —",
         `  Detalhes: ${bText || "—"}`,
+        `  Antibióticos em uso: ${bAntibioticos || "—"}`,
+        `  Sondas/Dispositivos (data de instalação): ${bSondas || "—"}`,
         "",
         "A — AVALIAÇÃO:",
         `  Sinais vitais: ${vitals || "—"}`,
         `  Evolução: ${aText || "—"}`,
+        `  Exames laboratoriais coletados/resultados: ${aExames || "—"}`,
+        `  TC / Exames de imagem: ${aTC || "—"}`,
+        `  Ferida / Curativo utilizado: ${aCurativo || "—"}`,
         "",
         "R — RECOMENDAÇÃO:",
         rChecks.length ? `  Prioridades: ${rChecks.join("; ")}.` : "  Prioridades: —",
         `  Plano: ${rText || "—"}`,
+        `  Conduta de enfermagem: ${rConduta || "—"}`,
       ];
       return lines.join("\n");
     }
@@ -1033,8 +1111,13 @@
 
       fields.sText.value =
         "Caso em observação por quadro infeccioso leve, estável hemodinamicamente e sem queixas respiratórias agudas.";
+      fields.sAlergias.value = "Dipirona (exantema leve) — pulseira de alergia conferida";
       fields.bText.value =
-        "Internação há 48h para tratamento antimicrobiano IV. Sem alergias relatadas. AVP em MSE pérvio e sem sinais flogísticos.";
+        "Internação há 48h para tratamento antimicrobiano IV. Histórico de HAS controlada.";
+      fields.bAntibioticos.value =
+        "Ceftriaxona 1g IV 12/12h (D3/7 — início 27/12, previsão de término 03/01).";
+      fields.bSondas.value =
+        "AVP MSE #20 (inst.: 28/12, sem sinais flogísticos); SVD (inst.: 27/12, drenando diurese clara).";
       fields.aPA.value = "122/78";
       fields.aFC.value = "80";
       fields.aFR.value = "17";
@@ -1043,8 +1126,16 @@
       fields.aDor.value = "1/10";
       fields.aText.value =
         "Consciente, orientado, deambulando com auxílio. Boa aceitação da dieta e diurese espontânea clara.";
+      fields.aExames.value =
+        "Hemograma e PCR coletados em 29/12 06h — Leuco 10.800, PCR 38 mg/L, Hb 12,4, Cr 0,9. Hemocultura aguardando laudo.";
+      fields.aTC.value =
+        "TC de tórax (28/12): discreta opacidade em base direita, sem derrame pleural ou consolidação extensa.";
+      fields.aCurativo.value =
+        "LPP sacral estágio I/II — hiperemia leve, sem secreção; curativo com hidrocoloide (última troca: 29/12).";
       fields.rText.value =
         "Checar resultado de hemograma às 18h, manter vigilância para febre e reavaliar necessidade de analgesia.";
+      fields.rConduta.value =
+        "Manter mudança de decúbito 2/2h, controle rigoroso de diurese, vigilância do AVP e manter curativo ocluído (trocar se sujidade/descolamento).";
 
       render();
       showToast("Exemplo fictício carregado!");
